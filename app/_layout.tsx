@@ -9,7 +9,7 @@
 import { ErrorBoundaryProps, router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ReactNode, useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppText } from '../src/components/AppText';
 import { Button } from '../src/components/Button';
@@ -17,6 +17,7 @@ import { colors, space } from '../src/design/tokens';
 import { AppLockProvider } from '../src/lib/appLock';
 import { AuthProvider, useAuth } from '../src/lib/auth';
 import { ProfileProvider, useProfile } from '../src/lib/profile';
+import { IS_DEMO } from '../src/lib/supabase';
 import { cancelAllReminders, onReminderTapped } from '../src/features/meds/reminders';
 import { refreshReminders } from '../src/features/meds/useMeds';
 
@@ -122,15 +123,37 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   );
 }
 
-export default function RootLayout() {
+// Web demo only: a slim notice so visitors know the data is made up.
+function DemoBanner() {
+  if (!IS_DEMO) return null;
   return (
+    <View style={{ backgroundColor: '#0f172a', paddingVertical: 6, paddingHorizontal: space.md }}>
+      <AppText variant="caption" color="#f3d78f" align="center">
+        Demo — sample data only. Nothing you enter is saved. UHP is launching soon.
+      </AppText>
+    </View>
+  );
+}
+
+export default function RootLayout() {
+  const app = (
     <SafeAreaProvider>
       <AuthProvider>
         <ProfileProvider>
           <StatusBar style="dark" />
+          <DemoBanner />
           <RootNavigator />
         </ProfileProvider>
       </AuthProvider>
     </SafeAreaProvider>
+  );
+  if (Platform.OS !== 'web') return app;
+  // In a desktop browser, show the app at phone width in the middle of the page.
+  return (
+    <View style={{ flex: 1, backgroundColor: '#0b0b0f', alignItems: 'center' }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: 440, overflow: 'hidden', backgroundColor: colors.background }}>
+        {app}
+      </View>
+    </View>
   );
 }
