@@ -38,7 +38,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "build:demo": "npx expo install react-dom react-native-web @expo/metro-runtime -- --legacy-peer-deps && EXPO_PUBLIC_DEMO=1 npx expo export -p web"
+    "build:demo": "npx expo install react-dom react-native-web @expo/metro-runtime -- --legacy-peer-deps && EXPO_PUBLIC_DEMO=1 npx expo export -p web && node scripts/fix-web-assets.js"
   },
   "private": true
 }
