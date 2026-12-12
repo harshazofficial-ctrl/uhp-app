@@ -6,6 +6,8 @@
 // This guard is the first layer of security; Row-Level Security in the
 // database is the second (and the one that really protects the data).
 
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useFonts } from 'expo-font';
 import { ErrorBoundaryProps, router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ReactNode, useEffect } from 'react';
@@ -136,6 +138,9 @@ function DemoBanner() {
 }
 
 export default function RootLayout() {
+  // Load the icon font up front (needed in web browsers; instant on phones).
+  const [fontsLoaded] = useFonts(Ionicons.font);
+  if (Platform.OS === 'web' && !fontsLoaded) return null;
   const app = (
     <SafeAreaProvider>
       <AuthProvider>
