@@ -118,9 +118,23 @@ function seed(): Record<string, Row[]> {
       { id: med2, user_id: u, name: 'Vitamin D3', strength: '60,000 IU', form: 'capsule', dose: '1 capsule', instructions: 'After food, Sundays', as_needed: false, times: ['09:00'], days: [0], start_date: localDate(daysAgo(20)), end_date: localDate(daysAgo(-36)), reminders: true, status: 'active', source_item_id: null, document_id: doc2, created_at: iso(daysAgo(20)), updated_at: iso(daysAgo(20)) },
       { id: med3, user_id: u, name: 'Paracetamol', strength: '650 mg', form: 'tablet', dose: '1 tablet', instructions: 'Only if fever or pain', as_needed: true, times: [], days: null, start_date: localDate(daysAgo(60)), end_date: null, reminders: false, status: 'active', source_item_id: null, document_id: null, created_at: iso(daysAgo(60)), updated_at: iso(daysAgo(60)) },
     ],
-    dose_logs: now.getHours() >= 9
-      ? [{ id: uuid(), user_id: u, medication_id: med1, dose_date: localDate(now), dose_time: '08:30', status: 'taken', logged_at: iso(daysAgo(0, 8, 40)) }]
-      : [],
+    dose_logs: (() => {
+      const logs: Row[] = [];
+      for (let i = 29; i >= 0; i--) {
+        for (const t of ['08:30', '20:30']) {
+          const [h, m] = t.split(':').map(Number);
+          const when = daysAgo(i, h, m + 10);
+          if (when > now) continue;
+          const skipped = (i === 3 && t === '20:30') || (i === 11 && t === '08:30');
+          logs.push({ id: uuid(), user_id: u, medication_id: med1, dose_date: localDate(when), dose_time: t, status: skipped ? 'skipped' : 'taken', logged_at: iso(when) });
+        }
+        const sunday = daysAgo(i, 9, 10);
+        if (sunday.getDay() === 0 && i <= 20 && sunday <= now) {
+          logs.push({ id: uuid(), user_id: u, medication_id: med2, dose_date: localDate(sunday), dose_time: '09:00', status: 'taken', logged_at: iso(sunday) });
+        }
+      }
+      return logs;
+    })(),
     measurements,
     timeline_events: [
       { id: uuid(), user_id: u, kind: 'test', title: 'Annual blood test', details: 'Glucose and HbA1c slightly high', provider: 'Sample Diagnostics Lab', occurred_on: localDate(daysAgo(12)), created_at: iso(daysAgo(12)) },
