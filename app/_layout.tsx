@@ -140,7 +140,7 @@ function DemoBanner() {
 export default function RootLayout() {
   // Load the icon font up front (needed in web browsers; instant on phones).
   const [fontsLoaded] = useFonts(Ionicons.font);
-  if (Platform.OS === 'web' && !fontsLoaded) return null;
+  void fontsLoaded; // icons appear as soon as the font arrives; never block the app on it
   const app = (
     <SafeAreaProvider>
       <AuthProvider>
